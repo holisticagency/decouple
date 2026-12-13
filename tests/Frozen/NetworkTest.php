@@ -160,4 +160,56 @@ class FrozenNetworkTest extends TestCase
         $this->assertEquals($expected, $actual);
 
     }
+
+    public static function dataDnsGetRecordByType(): array
+    {
+        return [
+            'any' => [
+                'expected' => ['A', 'AAAA', 'MX'],
+                'type' => \DNS_ANY,
+            ],
+            'all' => [
+                'expected' => ['A', 'AAAA', 'MX'],
+                'type' => \DNS_ALL,
+            ],
+            'a' => [
+                'expected' => ['A'],
+                'type' => \DNS_A,
+            ],
+            'aaaa' => [
+                'expected' => ['AAAA'],
+                'type' => \DNS_AAAA,
+            ],
+            'a and aaaa' => [
+                'expected' => ['A', 'AAAA'],
+                'type' => \DNS_A | \DNS_AAAA,
+            ],
+            'none of this type' => [
+                'expected' => [],
+                'type' => \DNS_TXT,
+            ],
+        ];
+    }
+
+    #[DataProvider('dataDnsGetRecordByType')]
+    public function testDnsGetRecordByType($expected, $type)
+    {
+        // Given
+        $network = Network::createFromArray([
+            'dnsRecords' => [
+                'frozen.tld' => [
+                    ['host' => 'frozen.tld', 'ttl' => 20, 'ip' => '1.2.3.4', 'class' => 'IN', 'type' => 'A'],
+                    ['host' => 'frozen.tld', 'ttl' => 20, 'ipv6' => '2001:db8::1', 'class' => 'IN', 'type' => 'AAAA'],
+                    ['host' => 'frozen.tld', 'ttl' => 20, 'target' => 'mail.frozen.tld', 'pri' => 10, 'class' => 'IN', 'type' => 'MX'],
+                ],
+            ],
+        ]);
+
+        // When
+        $actual = $network->dnsGetRecord('frozen.tld', $type);
+
+        // Then
+        $this->assertSame($expected, \array_column($actual, 'type'));
+        $this->assertSame(\array_keys($actual), \array_keys(\array_values($actual)));
+    }
 }
