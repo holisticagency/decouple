@@ -119,13 +119,12 @@ class NetworkTest extends TestCase
         $expectedIp = $network->resolve('github.com');
 
         // When
-        $record = $network->dnsGetRecord('github.com');
-        $host = $record[0]['host'];
-        $actualIp = $record[0]['ip'];
+        $records = $network->dnsGetRecord('github.com', \DNS_A);
 
-        // Then
-        $this->assertEquals('github.com', $host);
-        $this->assertIsInt($record[0]['ttl']);
-        $this->assertEquals($expectedIp, $actualIp);
+        // Then: several A records, in any order (round robin)
+        $this->assertNotEmpty($records);
+        $this->assertEquals('github.com', $records[0]['host']);
+        $this->assertIsInt($records[0]['ttl']);
+        $this->assertContains($expectedIp, \array_column($records, 'ip'));
     }
 }
