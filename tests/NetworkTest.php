@@ -55,6 +55,24 @@ class NetworkTest extends TestCase
         $this->assertEquals('frozen.tld', $actual);
     }
 
+    public function testHttpHostWithoutServerVariable()
+    {
+        // Given
+        $system = new Network();
+        $httpHost = $_SERVER['HTTP_HOST'] ?? null;
+        unset($_SERVER['HTTP_HOST']);
+
+        // When
+        try {
+            $actual = $system->httpHost();
+        } finally {
+            $_SERVER['HTTP_HOST'] = $httpHost;
+        }
+
+        // Then
+        $this->assertSame('', $actual);
+    }
+
     public function testRemotes()
     {
         // Given

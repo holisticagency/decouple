@@ -32,7 +32,7 @@ class Network implements NetworkInterface
 
     public function httpHost(): string
     {
-        return \is_string($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+        return \is_string($_SERVER['HTTP_HOST'] ?? null) ? $_SERVER['HTTP_HOST'] : '';
     }
 
     public function remotes(): array
